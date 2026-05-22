@@ -1,0 +1,38 @@
+# ── Secrets (ห้ามหลุดเด็ดขาด) ──────────────────────
+.env
+.env.local
+service_account.json
+*.pem
+*.key
+.streamlit/secrets.toml
+.streamlit/credentials.toml
+
+# ── Python ──────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+
+# ── Virtual environment ──────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ── OS ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.log
+
+# ── Editor ──────────────────────────────────────────
+.idea/
+.vscode/
+
+# ── App-specific ─────────────────────────────────────
+uploads/
