@@ -8,7 +8,7 @@ import streamlit as st
 import pandas as pd
 import re
 import gspread 
-from core.config import TABLE_COLUMNS, CATEGORIES, DOCUMENT_TYPES, SERVICE_ACCOUNT_FILE, SPREADSHEET_ID
+from core.config import TABLE_COLUMNS, CATEGORIES, DOCUMENT_TYPES, SPREADSHEET_ID
 
 
 # ── Normalize helpers ────────────────────────────────────────────────────────
@@ -173,17 +173,14 @@ def empty_dataframe() -> pd.DataFrame:
 # ── Google Sheets export ─────────────────────────────────────────────────────
 def save_to_google_sheets(df: pd.DataFrame, sheet_name: str, spreadsheet_id: str) -> bool:
     """
-    บันทึกข้อมูลลง Google Sheets: 
-    - เปิดไฟล์สิทธิ์การเข้าถึงผ่าน Service Account
-    - ตรวจสอบคอลัมน์หัวตาราง หากยังไม่มีจะสร้างให้อัตโนมัติ (Auto-Header)
-    - สั่งเปิด AutoFilter บนหน้า Google Sheets ทันทีในครั้งแรกที่สร้างหัวคอลัมน์
-    - ทำการ Append ข้อมูลต่อท้ายอย่างปลอดภัย (ไม่ทับข้อมูลเก่า)
+    บันทึกข้อมูลลง Google Sheets โดยดึงกุญแจสิทธิ์การเข้าถึงผ่านระบบ st.secrets (Cloud Ready)
     """
     if df.empty:
         return False
         
     try:
-        client = gspread.service_account(filename=SERVICE_ACCOUNT_FILE)
+        # 🛠️ จุดแก้ไขที่ 1: เปลี่ยนมาดึงค่าจาก st.secrets แทนการเรียกไฟล์จริงในเครื่องคอม
+        client = gspread.service_account_from_dict(st.secrets["gspread_credentials"])
         spreadsheet = client.open_by_key(spreadsheet_id)
         
         try:
@@ -214,7 +211,7 @@ def save_to_google_sheets(df: pd.DataFrame, sheet_name: str, spreadsheet_id: str
         return False
 
 def get_spreadsheet_title(spreadsheet_id: str) -> str | None:
-    """ดึงชื่อของ Google Spreadsheet จาก ID"""
+    """ดึงชื่อของ Google Spreadsheet จาก ID ผ่านระบบ st.secrets"""
     if not spreadsheet_id:
         return None
     try:
@@ -225,7 +222,8 @@ def get_spreadsheet_title(spreadsheet_id: str) -> str | None:
             "https://www.googleapis.com/auth/spreadsheets",
             "https://www.googleapis.com/auth/drive",
         ]
-        creds = Credentials.from_service_account_file(SERVICE_ACCOUNT_FILE, scopes=scopes)
+        # 🛠️ จุดแก้ไขที่ 2: ดึงค่าจาก st.secrets เพื่อถอดรหัสทำ OAuth2 สิทธิ์เข้าถึงฐานข้อมูล
+        creds = Credentials.from_service_account_info(st.secrets["gspread_credentials"], scopes=scopes)
         client = gspread.authorize(creds)
         
         spreadsheet = client.open_by_key(spreadsheet_id)
